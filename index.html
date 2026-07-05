@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karthik Subramanian — Infrastructure for reliable AI systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#eef0e9;
+    --paper-2:#f5f6f1;
+    --ink:#141d29;
+    --ink-soft:#48566a;
+    --ink-faint:#818b9b;
+    --accent:#1f56d6;
+    --rule:rgba(20,29,41,0.15);
+    --rule-faint:rgba(20,29,41,0.07);
+    --grid:rgba(20,29,41,0.038);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:30px 30px;
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--accent); color:var(--paper-2);}
+  a{color:inherit; text-decoration:none;}
+  .wrap{max-width:1020px; margin:0 auto; padding:0 34px;}
+  a:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition-duration:0.01ms !important;}
+    .draw{stroke-dashoffset:0 !important;}
+  }
+
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(238,240,233,0.85);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--rule-faint);
+  }
+  nav .wrap{display:flex; justify-content:space-between; align-items:center; height:60px;}
+  .nav-mark{font-family:'Space Mono', monospace; font-weight:700; font-size:14px; letter-spacing:0.01em;}
+  .nav-links{display:flex; gap:28px; font-family:'Space Mono', monospace; font-size:13px; color:var(--ink-faint);}
+  .nav-links a{transition:color 0.18s;}
+  .nav-links a:hover{color:var(--accent);}
+  @media (max-width:600px){.nav-links{gap:16px; font-size:12px;}}
+
+  .hero{position:relative; padding:150px 0 90px;}
+  h1.title{
+    font-family:'Archivo', sans-serif;
+    font-weight:800;
+    font-size:clamp(38px, 6.2vw, 64px);
+    line-height:1.03;
+    letter-spacing:-0.025em;
+    max-width:880px;
+  }
+  h1.title .u{color:var(--accent); white-space:nowrap;}
+  .hero-sub{margin-top:26px; font-size:18px; color:var(--ink-soft); max-width:620px;}
+
+  .specstrip{
+    margin-top:64px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    border-top:1px solid var(--rule);
+    max-width:640px;
+  }
+  @media (max-width:640px){.specstrip{grid-template-columns:1fr; max-width:none;}}
+  .spec{padding:22px 0; padding-right:26px;}
+  .spec-num{font-family:'Archivo', sans-serif; font-weight:700; font-size:32px; letter-spacing:-0.02em;}
+  .spec-label{font-family:'Space Mono', monospace; font-size:11px; color:var(--ink-faint); margin-top:6px; letter-spacing:0.01em;}
+
+  .hero-cta{margin-top:44px; display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    font-family:'Space Mono', monospace; font-size:13px;
+    padding:12px 22px; border-radius:4px;
+    border:1px solid var(--ink); transition:all 0.18s; display:inline-block;
+  }
+  .btn-primary{background:var(--ink); color:var(--paper-2); border-color:var(--ink);}
+  .btn-primary:hover{background:var(--accent); border-color:var(--accent); transform:translateY(-1px);}
+  .btn-ghost:hover{border-color:var(--accent); color:var(--accent);}
+
+  .annot{position:absolute; pointer-events:none; z-index:1;}
+  .annot line{stroke:var(--accent); stroke-width:1; fill:none; opacity:0.45;}
+  .annot text{font-family:'Space Mono', monospace; font-size:10px; fill:var(--accent); opacity:0.6;}
+  .draw{stroke-dasharray:var(--len); stroke-dashoffset:var(--len); animation:draw 1.2s ease 0.4s forwards;}
+  @keyframes draw{to{stroke-dashoffset:0;}}
+  #annot-top{top:132px; left:34px;}
+  @media (max-width:820px){.annot{display:none;}}
+
+  section{padding:72px 0;}
+  .rule-head{display:flex; align-items:baseline; gap:18px; border-top:1px solid var(--ink); padding-top:16px; margin-bottom:48px;}
+  .rule-head .idx{font-family:'Space Mono', monospace; font-size:12px; color:var(--ink-faint);}
+  .rule-head h2{font-family:'Archivo', sans-serif; font-size:clamp(22px,3vw,28px); font-weight:700; letter-spacing:-0.01em;}
+
+  .fig{border-top:1px solid var(--rule-faint); padding:34px 0; position:relative;}
+  .fig:first-of-type{border-top:none; padding-top:0;}
+  .fig-top{display:flex; justify-content:space-between; align-items:flex-start; gap:20px; flex-wrap:wrap; margin-bottom:24px;}
+  .fig-name{font-family:'Archivo', sans-serif; font-size:22px; font-weight:700; letter-spacing:-0.015em;}
+  .fig-name .wip{font-family:'Space Mono',monospace; font-size:11px; font-weight:400; color:var(--accent); border:1px solid var(--accent); border-radius:3px; padding:2px 7px; margin-left:10px; vertical-align:middle; letter-spacing:0.02em;}
+  .fig-role{font-family:'Space Mono', monospace; font-size:12px; color:var(--ink-faint); margin-top:7px;}
+  .fig-tags{display:flex; gap:7px; flex-wrap:wrap;}
+  .chip{font-family:'Space Mono', monospace; font-size:10.5px; color:var(--ink-soft); border:1px solid var(--rule); border-radius:3px; padding:4px 10px;}
+  .pdo{display:grid; grid-template-columns:repeat(3,1fr); gap:28px;}
+  @media (max-width:720px){.pdo{grid-template-columns:1fr; gap:20px;}}
+  .pdo .lbl{font-family:'Space Mono', monospace; font-size:10.5px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px;}
+  .pdo p{font-size:14px; color:var(--ink-soft);}
+  .pdo .out p{color:var(--ink); font-weight:500;}
+
+  .exp{display:flex; gap:36px; padding:26px 0; border-top:1px solid var(--rule-faint);}
+  .exp:first-of-type{border-top:none; padding-top:0;}
+  .exp-when{font-family:'Space Mono', monospace; font-size:12.5px; color:var(--ink-faint); min-width:110px; flex-shrink:0;}
+  .exp-what h3{font-family:'Archivo', sans-serif; font-size:18px; font-weight:600;}
+  .exp-org{font-family:'Space Mono', monospace; font-size:13px; color:var(--ink-faint); margin-top:3px;}
+  .exp-what p{margin-top:10px; color:var(--ink-soft); font-size:14.5px; max-width:640px;}
+
+  .contact{padding-bottom:44px;}
+  .contact-title{font-family:'Archivo', sans-serif; font-size:clamp(28px,4.4vw,40px); font-weight:800; letter-spacing:-0.02em; max-width:660px; line-height:1.1;}
+  .contact-links{display:flex; gap:14px; margin-top:34px; flex-wrap:wrap;}
+
+  footer{border-top:1px solid var(--rule-faint); padding:26px 0 46px; font-family:'Space Mono', monospace; font-size:12px; color:var(--ink-faint);}
+  footer .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="nav-mark">Karthik Subramanian</div>
+    <div class="nav-links">
+      <a href="#work">Work</a>
+      <a href="#background">Background</a>
+      <a href="#contact">Contact</a>
+      <a href="resume.pdf" target="_blank" rel="noopener">Résumé</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wrap">
+    <h1 class="title">I build the infrastructure that makes <span class="u">AI systems reliable</span> at scale.</h1>
+    <p class="hero-sub">One of five backend engineers who built Connexio, Lowe's internal data platform that replaced Informatica and Talend at petabyte scale. Now focused on the control layer underneath agentic systems &mdash; the part that has to be right every single time. NYU CS, based in New York.</p>
+
+    <div class="specstrip">
+      <div class="spec"><div class="spec-num">1M+</div><div class="spec-label">events / sec at peak</div></div>
+      <div class="spec"><div class="spec-num">19,000+</div><div class="spec-label">pipelines orchestrated</div></div>
+      <div class="spec"><div class="spec-num">50+</div><div class="spec-label">engineering teams served</div></div>
+    </div>
+
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#work">View the work</a>
+      <a class="btn btn-ghost" href="https://www.linkedin.com/in/karthik-subramanian1531" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+
+  <svg id="annot-top" class="annot" width="220" height="60" viewBox="0 0 220 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <line class="draw" style="--len:190" x1="4" y1="30" x2="190" y2="30"/>
+    <line class="draw" style="--len:16" x1="4" y1="23" x2="4" y2="37"/>
+    <line class="draw" style="--len:16" x1="190" y1="23" x2="190" y2="37"/>
+    <text x="60" y="18">reliability layer</text>
+  </svg>
+</section>
+
+<section id="work">
+  <div class="wrap">
+    <div class="rule-head">
+      <span class="idx">01</span>
+      <h2>Selected work</h2>
+    </div>
+
+    <div class="fig">
+      <div class="fig-top">
+        <div>
+          <div class="fig-name">Connexio</div>
+          <div class="fig-role">Software Engineer, Data Platform &middot; Lowe's</div>
+        </div>
+        <div class="fig-tags">
+          <span class="chip">Scala</span>
+          <span class="chip">Spark Streaming</span>
+          <span class="chip">Petabyte Scale</span>
+        </div>
+      </div>
+      <div class="pdo">
+        <div><div class="lbl">Problem</div><p>Lowe's ran its data movement on costly vendor ETL (Informatica, Talend), while 50+ engineering teams needed reliable pipelines at petabyte scale.</p></div>
+        <div><div class="lbl">Decision</div><p>As one of five backend engineers building the internal replacement, I architected the RDBMS ingestion and transformation framework in Scala (Postgres, MySQL, Oracle, Teradata, DB2) and the Spark Structured Streaming layer, plus guardrails: PII masking, schema enforcement, validation gates.</p></div>
+        <div class="out"><div class="lbl">Outcome</div><p>1M+ events/sec at peak across 19,000+ pipelines for 50+ teams, with a 60% drop in support escalations.</p></div>
+      </div>
+    </div>
+
+    <div class="fig">
+      <div class="fig-top">
+        <div>
+          <div class="fig-name">ASG &mdash; Agentic Severance Gateway <span class="wip">IN PROGRESS</span></div>
+          <div class="fig-role">Original architecture &middot; Independent</div>
+        </div>
+        <div class="fig-tags">
+          <span class="chip">AI Safety Infra</span>
+          <span class="chip">Runtime Control Plane</span>
+        </div>
+      </div>
+      <div class="pdo">
+        <div><div class="lbl">Problem</div><p>Agentic systems can take real, irreversible actions with no control plane to catch dangerous ones before they run.</p></div>
+        <div><div class="lbl">Decision</div><p>Designing a runtime layer that scores an action's blast radius before execution, generates rollback manifests for high-severance actions, and defends against session-level chaining.</p></div>
+        <div class="out"><div class="lbl">Direction</div><p>Active independent work &mdash; a direct response to a control-plane gap the industry is now naming in agentic system design.</p></div>
+      </div>
+    </div>
+
+    <div class="fig">
+      <div class="fig-top">
+        <div>
+          <div class="fig-name">TenantLens</div>
+          <div class="fig-role">De facto tech lead &middot; Google GDG &times; Columbia hackathon</div>
+        </div>
+        <div class="fig-tags">
+          <span class="chip">Google ADK</span>
+          <span class="chip">Multi-Agent</span>
+          <span class="chip">Cloud Run</span>
+        </div>
+      </div>
+      <div class="pdo">
+        <div><div class="lbl">Problem</div><p>NYC tenants facing housing-code violations have no simple way to check a landlord's breaches against live city data.</p></div>
+        <div><div class="lbl">Decision</div><p>Designed the end-to-end architecture &mdash; a 3-agent A2A pipeline on Google ADK with locked payload schemas for parallel builds &mdash; and built the agent that queries NYC HPD Open Data in real time to detect breaches.</p></div>
+        <div class="out"><div class="lbl">Outcome</div><p>Full stack deployed to Google Cloud Run; served as de facto tech lead across a 4-person team.</p></div>
+      </div>
+    </div>
+
+    <div class="fig">
+      <div class="fig-top">
+        <div>
+          <div class="fig-name">Ready4Codex</div>
+          <div class="fig-role">Finalist &middot; OpenAI &times; Eliza Codex Lab hackathon</div>
+        </div>
+        <div class="fig-tags">
+          <span class="chip">CLI Tooling</span>
+          <span class="chip">Agentic Readiness</span>
+        </div>
+      </div>
+      <div class="pdo">
+        <div><div class="lbl">Problem</div><p>Teams adopting agentic coding tools have no way to measure whether a repo is structured for an agent to work in safely.</p></div>
+        <div><div class="lbl">Decision</div><p>Built a repo-aware CLI that scores a codebase's agentic readiness, under hackathon time pressure.</p></div>
+        <div class="out"><div class="lbl">Outcome</div><p>Finalist among a competitive field at the Codex Lab hackathon.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="background">
+  <div class="wrap">
+    <div class="rule-head">
+      <span class="idx">02</span>
+      <h2>Background</h2>
+    </div>
+
+    <div class="exp">
+      <div class="exp-when">2024 &mdash; 2026</div>
+      <div class="exp-what">
+        <h3>MS, Computer Science</h3>
+        <div class="exp-org">New York University</div>
+        <p>Graduated May 2026, 3.7 GPA. Coursework and independent study leaned into distributed systems and open-source development practice.</p>
+      </div>
+    </div>
+
+    <div class="exp">
+      <div class="exp-when">2021 &mdash; 2024</div>
+      <div class="exp-what">
+        <h3>Software Engineer, Data Platform</h3>
+        <div class="exp-org">Lowe's &mdash; Connexio</div>
+        <p>Joined the platform team as an early engineer on Connexio and was promoted to Software Engineer after two years, owning core ingestion, streaming, and guardrail subsystems as the platform scaled across 50+ teams.</p>
+      </div>
+    </div>
+
+    <div class="exp">
+      <div class="exp-when">2017 &mdash; 2021</div>
+      <div class="exp-what">
+        <h3>B.E., Information Science</h3>
+        <div class="exp-org">New Horizon College of Engineering &middot; VTU</div>
+        <p>Bangalore, India.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <div class="rule-head">
+      <span class="idx">03</span>
+      <h2>Contact</h2>
+    </div>
+    <p class="contact-title">The layer underneath the product is the part I actually enjoy. Let's talk about where that fits on your team.</p>
+    <div class="contact-links">
+      <a class="btn btn-primary" href="mailto:karthiksha874@gmail.com">karthiksha874@gmail.com</a>
+      <a class="btn btn-ghost" href="https://www.linkedin.com/in/karthik-subramanian1531" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn btn-ghost" href="resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Karthik Subramanian</span>
+    <span>New York, NY</span>
+  </div>
+</footer>
+
+</body>
+</html>
+div class="test">
